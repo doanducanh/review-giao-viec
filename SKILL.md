@@ -1,63 +1,51 @@
 ---
 name: review-giao-viec
-description: Review kết quả AI agent đã làm theo prompt giao việc (file giao-viec.md), tự chạy lại các ca kiểm tra, ghi review.md gồm "Cần sửa" và "Lưu ý", rồi in một prompt ngắn để giao agent sửa tiếp, hoặc báo là sẵn sàng commit. Dùng khi người dùng nói "review giao việc", "/review-giao-viec", "agent làm xong rồi, review đi", "xem agent làm thế nào".
+description: Review kết quả AI agent đã làm theo giao-viec.md, tự chạy lại các ca kiểm tra, ghi kết quả vào review-giao-viec.md ("Cần sửa", "Lưu ý"), rồi đưa một câu ngắn để giao agent sửa tiếp, hoặc báo sẵn sàng commit. Dùng khi người dùng nói "review giao việc", "/review-giao-viec", "agent làm xong rồi, review đi", "xem agent làm thế nào".
 ---
 
 # Review giao việc
 
-Đầu vào: repo có thay đổi chưa commit do agent làm theo prompt trong `giao-viec.md` (do skill `giao-viec` tạo). Đầu ra: `review.md` và một prompt ngắn in trong khối ```` ```text ````, hoặc câu báo "sẵn sàng commit".
+Đầu vào: thay đổi chưa commit do agent làm theo `giao-viec.md` (skill `giao-viec` tạo).
+Đầu ra: file `review-giao-viec.md` ở gốc repo (ghi đè nếu đã có, không commit). Không đụng vào `review.md`: đó là kết quả agent tự review.
 
-## Bước 1: Đọc
+## Các bước
 
-- Tìm thư mục gốc repo (`git rev-parse --show-toplevel`). Đọc `giao-viec.md` ở đó: đây là yêu cầu gốc, gồm phạm vi, cách sửa và các ca kiểm tra.
-  - Không có `giao-viec.md`: hỏi người dùng yêu cầu gốc là gì (hoặc lấy từ cuộc trò chuyện nếu có), không đoán.
-- `git status`, `git diff`: xem agent đã sửa gì.
-- Đọc `review.md` cũ nếu có (agent tự review, hoặc lần review trước) và báo cáo agent nếu người dùng dán vào.
+1. **Đọc** ở gốc repo (`git rev-parse --show-toplevel`):
+   - `giao-viec.md`: yêu cầu gốc. Không có thì hỏi người dùng hoặc lấy từ cuộc trò chuyện, không đoán.
+   - `git status`, `git diff`: agent đã sửa gì.
+   - `review.md` của agent và báo cáo agent (nếu người dùng dán vào).
+2. **Đánh giá** theo skill `code-review` (`~/.claude/skills/code-review/SKILL.md`), thêm:
+   - Làm đủ từng mục trong `giao-viec.md` chưa, có làm lố phạm vi không.
+   - Tự chạy lại các ca trong mục "Kiểm tra" (WP-CLI, test, trình duyệt nếu cần), thử thêm ca biên. Không tin hẳn báo cáo của agent. Dọn dữ liệu tạm sau khi chạy.
+   - Kết quả mong đợi trong `giao-viec.md` hóa ra sai: ghi vào "Lưu ý", không bắt agent sửa theo cái sai.
+   - Code có thể gọn hơn mà vẫn đúng không.
+3. **Ghi `review-giao-viec.md`** theo khung bên dưới.
+4. **Báo người dùng:**
+   - Có mục "Cần sửa": đưa câu để gửi agent, trong khối ```` ```text ````:
+     `Đọc <đường dẫn tuyệt đối repo>/review-giao-viec.md và sửa theo mục "Cần sửa". Yêu cầu trong giao-viec.md vẫn áp dụng.`
+     Chỉ thêm ý khi có điều mới mà hai file chưa nói.
+   - Không có: báo sẵn sàng commit, hỏi người dùng có commit không (theo skill `commit`).
+   - 1–2 câu: đã chạy lại ca nào, còn gì chưa kiểm tra được.
 
-## Bước 2: Đánh giá
+## Khung review-giao-viec.md
 
-Review theo skill `code-review` (`~/.claude/skills/code-review/SKILL.md`), thêm các điểm sau:
-
-- **Đúng yêu cầu:** làm đủ từng mục trong `giao-viec.md` chưa. Có làm lố phạm vi không (sửa file ngoài phạm vi, refactor, đổi luồng phải giữ nguyên).
-- **Tự kiểm tra lại, không tin hẳn báo cáo của agent:** chạy lại các ca trong mục "Kiểm tra" của `giao-viec.md` (WP-CLI, test, trình duyệt nếu cần). Thử thêm ca biên mà prompt chưa nghĩ tới. Dọn dữ liệu tạm sau khi chạy.
-- **Prompt gốc sai thì nói rõ:** nếu kết quả mong đợi trong `giao-viec.md` hóa ra sai, ghi vào mục "Lưu ý", không bắt agent sửa theo cái sai.
-- **Gọn nhất:** code có thể bớt dòng mà vẫn đúng không (người review cuối thường cắt PR về mức tối thiểu).
-
-## Bước 3: Ghi review.md
-
-Ghi đè `review.md` ở gốc repo, tiếng Việt, câu ngắn. Chỉ ghi điểm có vấn đề; mục nào trống thì bỏ.
+Tiếng Việt, câu ngắn. Chỉ ghi điểm có vấn đề; mục trống thì bỏ. Mỗi mục "Cần sửa" phải đủ để agent làm mà không cần hỏi lại.
 
 ```markdown
-# Review: <branch>
+# Review giao việc: <branch>
 
 ## Cần sửa
-1. `<file:dòng>`: <sai gì, vì sao, sửa thành gì>. <Cách kiểm tra sau khi sửa.>
+1. `<file:dòng>`: <sai gì, vì sao, sửa thành gì>. <Kiểm tra thế nào sau khi sửa.>
 
 ## Lưu ý (không cần sửa)
-- <hành vi đổi nhưng đúng, giới hạn có sẵn, chỗ prompt gốc ghi sai>
+- <hành vi đổi nhưng đúng, giới hạn có sẵn, chỗ giao-viec.md ghi sai>
 
 ## Chưa kiểm tra được
 - <lệnh không chạy được và lỗi nguyên văn>
 ```
 
-Mỗi mục "Cần sửa" phải đủ để agent làm được mà không cần hỏi lại: file, dòng, sửa thành gì, kiểm tra thế nào.
-
-## Bước 4: Kết quả
-
-- **Có mục "Cần sửa":** in prompt ngắn. Không nhắc lại những gì đã có trong `giao-viec.md` (chuẩn code, skill, cấm git, môi trường):
-
-  ```text
-  Repo: <đường dẫn tuyệt đối repo>, branch <branch> (đang checkout).
-  Đọc giao-viec.md (yêu cầu gốc, vẫn áp dụng) và review.md ở thư mục gốc repo. Sửa theo mục "Cần sửa" trong review.md. Mục "Lưu ý" không cần sửa.
-  Xong thì báo: đã sửa gì, đã chạy kiểm tra nào và kết quả.
-  ```
-
-  Chỉ thêm dòng vào prompt khi có điều mới mà hai file chưa nói (ví dụ: lần này chỉ được sửa file test).
-- **Không có mục "Cần sửa":** báo "sẵn sàng commit" và hỏi người dùng có commit không (theo skill `commit`).
-
 ## Quy tắc
 
-- Không tự sửa code của agent, trừ khi người dùng bảo. Việc sửa giao lại cho agent.
-- Không commit `giao-viec.md`, `review.md`.
-- Không tự gửi prompt đi đâu, không tạo session/agent. Chỉ in ra cho người dùng.
-- Sau khi in, nói ngắn 1–2 câu: đã chạy lại ca kiểm tra nào, còn gì chưa kiểm tra được.
+- Không tự sửa code của agent, trừ khi người dùng bảo.
+- Không commit `giao-viec.md`, `review.md`, `review-giao-viec.md`.
+- Không tự gửi đi đâu, không tạo session/agent.

@@ -12,6 +12,7 @@ description: Review kết quả AI agent đã làm theo giao-viec.md, tự chạ
 
 1. **Đọc** ở gốc repo (`git rev-parse --show-toplevel`):
    - `giao-viec.md`: yêu cầu gốc. Không có thì hỏi người dùng hoặc lấy từ cuộc trò chuyện, không đoán.
+   - `plan.md` nếu có: các bước và ca kiểm tra, đối chiếu cùng `giao-viec.md` (khác nhau thì theo `giao-viec.md`). Xem agent đã tick checklist đúng với việc đã làm chưa.
    - `git status`, `git diff`: agent đã sửa gì.
    - `review.md` của agent và báo cáo agent (nếu người dùng dán vào).
 2. **Đánh giá** theo skill `code-review` (`~/.claude/skills/code-review/SKILL.md`), thêm:

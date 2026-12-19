@@ -23,7 +23,7 @@ description: Review kết quả AI agent đã làm theo giao-viec.md, tự chạ
 3. **Ghi `review-giao-viec.md`** theo khung bên dưới.
 4. **Báo người dùng:**
    - Có mục "Cần sửa": đưa câu để gửi agent, trong khối ```` ```text ````:
-     `Đọc <đường dẫn tuyệt đối repo>/review-giao-viec.md và sửa theo mục "Cần sửa". Yêu cầu trong giao-viec.md vẫn áp dụng.`
+     `Đọc <đường dẫn tuyệt đối repo>/review-giao-viec.md và sửa theo mục "Cần sửa", sửa xong thì chạy lại code review như trong file. Yêu cầu trong giao-viec.md vẫn áp dụng.`
      Chỉ thêm ý khi có điều mới mà hai file chưa nói.
    - Không có: báo sẵn sàng commit, hỏi người dùng có commit không (theo skill `commit`).
    - 1–2 câu: đã chạy lại ca nào, còn gì chưa kiểm tra được.
@@ -32,11 +32,16 @@ description: Review kết quả AI agent đã làm theo giao-viec.md, tự chạ
 
 Tiếng Việt, câu ngắn. Chỉ ghi điểm có vấn đề; mục trống thì bỏ. Mỗi mục "Cần sửa" phải đủ để agent làm mà không cần hỏi lại.
 
+Có "Cần sửa" thì luôn kèm mục "Sau khi sửa xong". Thay `<skills>` bằng đường dẫn tuyệt đối của `$HOME/.claude/skills`.
+
 ```markdown
 # Review giao việc: <branch>
 
 ## Cần sửa
 1. `<file:dòng>`: <sai gì, vì sao, sửa thành gì>. <Kiểm tra thế nào sau khi sửa.>
+
+## Sau khi sửa xong
+Chạy lại code review một lần nữa trên toàn bộ thay đổi của task, theo <skills>/code-review/SKILL.md. Sửa lỗi tìm thấy, cập nhật kết quả vào `review.md`, rồi mới báo cáo.
 
 ## Lưu ý (không cần sửa)
 - <hành vi đổi nhưng đúng, giới hạn có sẵn, chỗ giao-viec.md ghi sai>

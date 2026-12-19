@@ -40,13 +40,25 @@ description: Review kết quả AI agent đã làm theo giao-viec.md, tự chạ
 
 Tiếng Việt, câu ngắn. Chỉ ghi điểm có vấn đề; mục trống thì bỏ. Mỗi mục "Cần sửa" phải đủ để agent làm mà không cần hỏi lại.
 
+**Không chỉ cách sửa** trong "Cần sửa": nêu lỗi, cách tái hiện, yêu cầu đạt được, điều phải giữ nguyên; không ghi code mẫu.
+- Yêu cầu ghi cho cả nhóm lỗi, không chỉ ví dụ vừa tìm thấy (ví dụ "dữ liệu sai dạng không được làm chết request, với mọi type", không phải chỉ liệt kê các type đã gặp).
+- Bẫy đã biết thì ghi thành kết quả phải giữ. Claude nên tự thử một cách sửa trên bản sao để chắc yêu cầu làm được, nhưng không đưa code đó vào file.
+- Ghi thẳng cách sửa khi: việc nhỏ chỉ có một cách làm (chính tả, CHANGELOG, code thừa, dữ liệu test); cách làm đã được người dùng hoặc người review chốt (ghi kèm ai chốt); hoặc agent đã sửa mục đó một lần mà chưa đạt.
+
 Có "Cần sửa" thì luôn kèm mục "Sau khi sửa xong". Thay `<skills>` bằng đường dẫn tuyệt đối của `$HOME/.claude/skills`.
 
 ```markdown
 # Review giao việc: <branch>
 
 ## Cần sửa
-1. `<file:dòng>`: <sai gì, vì sao, sửa thành gì>. <Kiểm tra thế nào sau khi sửa.>
+1. `<file:dòng>`: <sai gì, vì sao>.
+   - Tái hiện: <làm gì → hiện ra gì>.
+   - Yêu cầu: <kết quả phải đạt, cho cả nhóm lỗi>.
+   - Phải giữ nguyên: <hành vi đang đúng, chỗ dễ hỏng khi sửa>.
+   - Kiểm tra: <test cần có, lệnh chạy>. Test mới phải fail trên code cũ.
+2. (Việc nhỏ chỉ có một cách làm) `<file:dòng>`: <sai gì, sửa thành gì>.
+
+Tự chọn cách sửa cho các mục không ghi sẵn cách: so sánh ít nhất 2 cách, chọn cách ít thay đổi nhất mà đạt đủ yêu cầu. Tự rà xem lỗi cùng loại còn ở chỗ nào khác trong phần code của task. Báo cáo ghi rõ đã chọn cách nào, vì sao.
 
 ## Sau khi sửa xong
 Chạy lại code review một lần nữa trên toàn bộ thay đổi của task, theo <skills>/code-review/SKILL.md. Sửa lỗi tìm thấy, cập nhật kết quả vào `review.md`, rồi mới báo cáo.

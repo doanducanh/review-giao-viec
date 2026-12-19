@@ -5,27 +5,35 @@ description: Review kết quả AI agent đã làm theo giao-viec.md, tự chạ
 
 # Review giao việc
 
-Đầu vào: thay đổi chưa commit do agent làm theo `giao-viec.md` (skill `giao-viec` tạo).
+Đầu vào: thay đổi do agent làm theo `giao-viec.md` (skill `giao-viec` tạo), hoặc sửa theo `review-giao-viec.md` của lần review trước.
 Đầu ra: file `review-giao-viec.md` ở gốc repo (ghi đè nếu đã có, không commit). Không đụng vào `review.md`: đó là kết quả agent tự review.
 
 ## Các bước
 
-1. **Đọc** ở gốc repo (`git rev-parse --show-toplevel`):
+1. **Xác định đang review lần nào.** Xem `giao-viec.md`, `review-giao-viec.md`, `git status`, `git diff`, `git log` ở gốc repo:
+   - **Chưa làm xong `giao-viec.md`** (chưa có thay đổi nào, hoặc còn thiếu mục): báo người dùng còn thiếu gì. Chưa có thay đổi nào thì dừng ở đây.
+   - **Lần đầu:** làm xong rồi, chưa có `review-giao-viec.md` của task này. Review toàn bộ theo `giao-viec.md`.
+   - **Lần sau:** đã có `review-giao-viec.md` của task này, tức là agent đã được giao sửa theo file đó. Đọc file này **trước khi ghi đè**, rồi kiểm tra từng mục "Cần sửa" theo bước 3.
+   - `review-giao-viec.md` ghi branch khác hoặc nói về task khác: là file cũ, coi như lần đầu.
+   - Phần làm trước có thể đã commit: xem cả `git diff origin/<master>...HEAD`, không chỉ thay đổi chưa commit.
+2. **Đọc** ở gốc repo (`git rev-parse --show-toplevel`):
    - `giao-viec.md`: yêu cầu gốc. Không có thì hỏi người dùng hoặc lấy từ cuộc trò chuyện, không đoán.
    - `plan.md` nếu có: các bước và ca kiểm tra, đối chiếu cùng `giao-viec.md` (khác nhau thì theo `giao-viec.md`). Xem agent đã tick checklist đúng với việc đã làm chưa.
    - `git status`, `git diff`: agent đã sửa gì.
    - `review.md` của agent và báo cáo agent (nếu người dùng dán vào).
-2. **Đánh giá** theo skill `code-review` (`~/.claude/skills/code-review/SKILL.md`), thêm:
+3. **Đánh giá** theo skill `code-review` (`~/.claude/skills/code-review/SKILL.md`), thêm:
+   - Lần sau: với từng mục "Cần sửa" của file cũ, xác định đã sửa đúng, sửa chưa đúng, hay chưa sửa, bằng cách đọc code và chạy lại ca kiểm tra của mục đó. Mục "Chưa kiểm tra được" của file cũ thì thử kiểm tra lại. Sau đó xem phần sửa có gây lỗi mới không.
    - Làm đủ từng mục trong `giao-viec.md` chưa, có làm lố phạm vi không.
    - Tự chạy lại các ca trong mục "Kiểm tra" (WP-CLI, test, trình duyệt nếu cần), thử thêm ca biên. Không tin hẳn báo cáo của agent. Dọn dữ liệu tạm sau khi chạy.
    - Kết quả mong đợi trong `giao-viec.md` hóa ra sai: ghi vào "Lưu ý", không bắt agent sửa theo cái sai.
    - Code có thể gọn hơn mà vẫn đúng không.
-3. **Ghi `review-giao-viec.md`** theo khung bên dưới.
-4. **Báo người dùng:**
+4. **Ghi `review-giao-viec.md`** theo khung bên dưới. Lần sau thì ghi đè: mục đã sửa đúng thì bỏ, mục chưa đạt thì giữ lại và ghi rõ còn sai gì, thêm lỗi mới nếu có.
+5. **Báo người dùng:**
    - Có mục "Cần sửa": đưa câu để gửi agent, trong khối ```` ```text ````:
      `Đọc <đường dẫn tuyệt đối repo>/review-giao-viec.md và sửa theo mục "Cần sửa", sửa xong thì chạy lại code review như trong file. Yêu cầu trong giao-viec.md vẫn áp dụng.`
      Chỉ thêm ý khi có điều mới mà hai file chưa nói.
    - Không có: báo sẵn sàng commit, hỏi người dùng có commit không (theo skill `commit`).
+   - Lần sau: nói rõ mấy mục "Cần sửa" đã đạt, mục nào chưa đạt.
    - 1–2 câu: đã chạy lại ca nào, còn gì chưa kiểm tra được.
 
 ## Khung review-giao-viec.md
